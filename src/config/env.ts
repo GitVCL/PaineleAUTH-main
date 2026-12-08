@@ -8,6 +8,34 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
+// PaaS como o Railway expõem o Postgres como uma única DATABASE_URL.
+// Quando as variáveis discretas DB_* não vierem preenchidas, derivamos delas
+// os valores a partir da DATABASE_URL — mantendo o suporte ao formato original
+// dos gateways (DB_* explícitas continuam tendo prioridade).
+function aplicarDatabaseUrl(): void {
+  const url = process.env.DATABASE_URL;
+  if (!url) return;
+  if (process.env.DB_HOST || process.env.DB_NAME || process.env.DB_USER || process.env.DB_PASSWORD) {
+    return;
+  }
+  try {
+    const u = new URL(url);
+    process.env.DB_HOST = u.hostname;
+    process.env.DB_PORT = u.port || '5432';
+    process.env.DB_NAME = u.pathname.replace(/^\//, '');
+    process.env.DB_USER = decodeURIComponent(u.username);
+    process.env.DB_PASSWORD = decodeURIComponent(u.password);
+    if (process.env.DB_SSL == null) {
+      const sslmode = u.searchParams.get('sslmode');
+      process.env.DB_SSL = sslmode === 'disable' ? 'false' : 'true';
+    }
+  } catch {
+    // URL inválida: segue o fluxo normal — a validação do Zod apontará o erro.
+  }
+}
+
+aplicarDatabaseUrl();
+
 const booleanish = z.enum(['true', 'false', '1', '0']);
 
 const RawEnvSchema = z.object({
