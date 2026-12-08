@@ -26,8 +26,13 @@ function aplicarDatabaseUrl(): void {
     process.env.DB_USER = decodeURIComponent(u.username);
     process.env.DB_PASSWORD = decodeURIComponent(u.password);
     if (process.env.DB_SSL == null) {
+      // SSL só quando a própria URL exigir. A URL pública do Railway costuma
+      // trazer sslmode=require; a interna (postgres.railway.internal) não usa SSL.
       const sslmode = u.searchParams.get('sslmode');
-      process.env.DB_SSL = sslmode === 'disable' ? 'false' : 'true';
+      process.env.DB_SSL =
+        sslmode === 'require' || sslmode === 'verify-ca' || sslmode === 'verify-full'
+          ? 'true'
+          : 'false';
     }
   } catch {
     // URL inválida: segue o fluxo normal — a validação do Zod apontará o erro.
