@@ -8,6 +8,16 @@ import { meGetHandler, mePatchHandler } from './me.js';
 import { forgotPasswordHandler } from './forgot-password.js';
 import { resetPasswordHandler } from './reset-password.js';
 import { provisionUserHandler } from './provision-user.js';
+import {
+  internalListUsers,
+  internalGetUser,
+  internalGetUserByEmail,
+  internalCreateUser,
+  internalUpdateUser,
+  internalDeleteUser,
+  internalSetPassword,
+  internalVerifyCredentials,
+} from './internal-users.js';
 import { docsHandler, openApiHandler } from './docs.js';
 
 /** Router do auth-service. */
@@ -41,6 +51,15 @@ apiRouter.patch('/me', mePatchHandler);
 
 // --- Interno (server-to-server) ---
 apiRouter.post('/internal/provision-user', provisionUserHandler);
+// Gestão de contas consumida pelo backend de negócio (X-Internal-Api-Key).
+apiRouter.get('/internal/users', internalListUsers);
+apiRouter.get('/internal/users/by-email/:email', internalGetUserByEmail);
+apiRouter.get('/internal/users/:id', internalGetUser);
+apiRouter.post('/internal/users', internalCreateUser);
+apiRouter.patch('/internal/users/:id', internalUpdateUser);
+apiRouter.delete('/internal/users/:id', internalDeleteUser);
+apiRouter.post('/internal/users/:id/password', internalSetPassword);
+apiRouter.post('/internal/verify-credentials', internalVerifyCredentials);
 
 // --- Documentação ---
 apiRouter.get('/docs', docsHandler);

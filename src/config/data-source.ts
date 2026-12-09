@@ -8,6 +8,7 @@ import { dbSslEnabled, env } from './env.js';
 import { User } from '../entities/user.entity.js';
 import { InitialSchema1720000000000 } from '../migrations/1720000000000-initial-schema.js';
 import { AddTipoUsers1720000000001 } from '../migrations/1720000000001-add-tipo-users.js';
+import { AddAccountFields1720000000002 } from '../migrations/1720000000002-add-account-fields.js';
 
 let dataSource: DataSource | undefined;
 
@@ -28,7 +29,7 @@ export function getDataSource(): DataSource {
     migrationsRun: true,
     logging: false,
     entities: [User],
-    migrations: [InitialSchema1720000000000, AddTipoUsers1720000000001],
+    migrations: [InitialSchema1720000000000, AddTipoUsers1720000000001, AddAccountFields1720000000002],
     extra: { max: env.DB_POOL_MAX },
   });
   return dataSource;

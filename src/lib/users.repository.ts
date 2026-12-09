@@ -81,6 +81,56 @@ async function updateProfile(id: string, data: { name?: string | null }): Promis
   return repo().save(user);
 }
 
+async function save(user: User): Promise<User> {
+  return repo().save(user);
+}
+
+/** Lista contas, opcionalmente filtrando por tipo (ADMIN | COLABORADOR | USUARIO). */
+async function list(filter: { tipo?: string } = {}): Promise<User[]> {
+  return repo().find({
+    where: filter.tipo ? { tipo: filter.tipo } : {},
+    order: { createdAt: 'DESC' },
+  });
+}
+
+/** Cria uma conta. Sem senha informada, gera uma aleatória inutilizável. */
+async function createAccount(data: { email: string; name?: string | null; tipo?: string; password?: string }): Promise<User> {
+  const senha = data.password && data.password.length > 0 ? data.password : randomNumericCode(32);
+  const passwordHash = await hashPassword(senha);
+  const created = repo().create({
+    email: normalizeEmail(data.email),
+    name: data.name ?? null,
+    tipo: data.tipo ?? 'USUARIO',
+    passwordHash,
+    avatarUrl: null,
+    tokenVersion: 0,
+    resetCodeHash: null,
+    resetCodeExpiresAt: null,
+  });
+  return repo().save(created);
+}
+
+async function removeById(id: string): Promise<void> {
+  await repo().delete({ id });
+}
+
+async function setPassword(id: string, password: string): Promise<void> {
+  const user = await findById(id);
+  if (!user) throw new Error('Usuário não encontrado.');
+  user.passwordHash = await hashPassword(password);
+  user.tokenVersion = (user.tokenVersion ?? 0) + 1;
+  user.updatedAt = new Date();
+  await repo().save(user);
+}
+
+/** Valida e-mail + senha. Retorna a conta ou null (não vaza qual falhou). */
+async function verifyCredentials(email: string, password: string): Promise<User | null> {
+  const user = await findByEmail(email);
+  if (!user) return null;
+  const ok = await verifyPassword(password, user.passwordHash);
+  return ok ? user : null;
+}
+
 /** Define/atualiza o código de redefinição (armazenado como hash). */
 async function setResetCode(id: string, code: string, ttlMinutes = 15): Promise<void> {
   const resetCodeHash = await hashPassword(code);
@@ -118,6 +168,12 @@ export const usersRepository = {
   findOrCreateBySub,
   provision,
   updateProfile,
+  save,
+  list,
+  createAccount,
+  removeById,
+  setPassword,
+  verifyCredentials,
   setResetCode,
   resetPassword,
   incrementTokenVersion,

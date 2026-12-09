@@ -25,6 +25,62 @@ export class User {
   @Column({ name: 'tipo', type: 'varchar', length: 20, default: 'USUARIO' })
   tipo!: string;
 
+  // Campos de conta/assinatura que antes viviam no banco de negócio e agora
+  // ficam no banco de identidade (fonte única das contas).
+  @Column({ name: 'telefone', type: 'varchar', length: 40, nullable: true })
+  telefone!: string | null;
+
+  @Column({ name: 'empresa', type: 'varchar', length: 160, nullable: true })
+  empresa!: string | null;
+
+  @Column({ name: 'assinatura', type: 'varchar', length: 40, default: 'eterna' })
+  assinatura!: string;
+
+  @Column({ name: 'plano_expira_em', type: 'timestamptz', nullable: true })
+  planoExpiraEm!: Date | null;
+
+  @Column({ name: 'assinatura_paga', type: 'boolean', default: true })
+  assinaturaPaga!: boolean;
+
+  @Column({ name: 'status_pagamento', type: 'varchar', length: 30, default: 'PAGO' })
+  statusPagamento!: string;
+
+  @Column({ name: 'email_verificado', type: 'boolean', default: false })
+  emailVerificado!: boolean;
+
+  @Column({ name: 'must_change_password', type: 'boolean', default: false })
+  mustChangePassword!: boolean;
+
+  @Column({ name: 'verification_token', type: 'varchar', length: 255, nullable: true })
+  verificationToken!: string | null;
+
+  @Column({ name: 'verification_token_expiry', type: 'timestamptz', nullable: true })
+  verificationTokenExpiry!: Date | null;
+
+  @Column({ name: 'verification_code', type: 'varchar', length: 20, nullable: true })
+  verificationCode!: string | null;
+
+  @Column({ name: 'data_inicio_teste', type: 'timestamptz', default: () => 'now()' })
+  dataInicioTeste!: Date;
+
+  @Column({ name: 'dias_test_restantes', type: 'integer', default: 0 })
+  diasTestRestantes!: number;
+
+  @Column({ name: 'principal_id', type: 'uuid', nullable: true })
+  principalId!: string | null;
+
+  @Column({ name: 'colaborador_id', type: 'uuid', nullable: true })
+  colaboradorId!: string | null;
+
+  @Column({ name: 'proximo_vencimento', type: 'timestamptz', nullable: true })
+  proximoVencimento!: Date | null;
+
+  @Column({ name: 'valor_mensalidade', type: 'double precision', default: 0 })
+  valorMensalidade!: number;
+
+  @Column({ name: 'valor_total', type: 'double precision', default: 0 })
+  valorTotal!: number;
+
   @Column({ name: 'password_hash', type: 'varchar', length: 255 })
   passwordHash!: string;
 
