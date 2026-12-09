@@ -21,6 +21,10 @@ export class User {
   @Column({ name: 'name', type: 'varchar', length: 120, nullable: true })
   name!: string | null;
 
+  // Papel do usuário no sistema: ADMIN | COLABORADOR | USUARIO.
+  @Column({ name: 'tipo', type: 'varchar', length: 20, default: 'USUARIO' })
+  tipo!: string;
+
   @Column({ name: 'password_hash', type: 'varchar', length: 255 })
   passwordHash!: string;
 

@@ -2,11 +2,23 @@ import 'reflect-metadata';
 import { closeDataSource, initializeDataSource } from './config/data-source.js';
 import { env } from './config/env.js';
 import { createHttpServer } from './http-server.js';
+import { ensureAdminAccount } from './lib/ensure-admin.js';
 import { logger } from './shared/logger.js';
 
 /** Entrypoint da API: boot do DB + Express + graceful shutdown. */
 async function main(): Promise<void> {
   await initializeDataSource();
+
+  // Garante a conta admin no boot (deploy da Railway em banco novo). Pode ser
+  // desativado com SEED_ADMIN=false. Uma falha aqui não derruba o serviço.
+  if (process.env.SEED_ADMIN !== 'false') {
+    try {
+      await ensureAdminAccount();
+      logger.info('conta admin verificada');
+    } catch (error) {
+      logger.error({ err: error }, 'falha ao garantir a conta admin');
+    }
+  }
 
   const app = createHttpServer();
   const server = app.listen(env.PORT, () => {
