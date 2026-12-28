@@ -13,8 +13,12 @@ async function main(): Promise<void> {
   // desativado com SEED_ADMIN=false. Uma falha aqui não derruba o serviço.
   if (process.env.SEED_ADMIN !== 'false') {
     try {
-      await ensureAdminAccount();
-      logger.info('conta admin verificada');
+      const resultado = await ensureAdminAccount();
+      if (resultado === 'sem-senha') {
+        logger.warn('conta admin inexistente: defina ADMIN_PASSWORD para criá-la');
+      } else {
+        logger.info({ resultado }, 'conta admin verificada');
+      }
     } catch (error) {
       logger.error({ err: error }, 'falha ao garantir a conta admin');
     }

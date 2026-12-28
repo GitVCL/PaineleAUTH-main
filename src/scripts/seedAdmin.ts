@@ -13,10 +13,15 @@ import { ensureAdminAccount } from '../lib/ensure-admin.js';
 
 async function seedAdmin(): Promise<void> {
   await initializeDataSource();
-  await ensureAdminAccount();
+  const resultado = await ensureAdminAccount();
 
   const email = process.env.ADMIN_EMAIL || 'chat.vasconcelos@admin.com';
-  console.log(`✅ Conta admin garantida: ${email.toLowerCase()}`);
+  if (resultado === 'sem-senha') {
+    console.error('❌ Conta admin inexistente. Defina ADMIN_PASSWORD e rode de novo.');
+    process.exitCode = 1;
+  } else {
+    console.log(`✅ Conta admin ${resultado}: ${email.toLowerCase()}`);
+  }
 
   await closeDataSource();
 }
